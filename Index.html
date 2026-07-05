@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D1017">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>FitLink</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#0D1017; --card:#171C26; --cardUp:#1F2634; --text:#F4F7FB; --dim:#B8C2D0;
+  --activity:#3DD6F5; --food:#FFB443; --goals:#B98CFF; --good:#5BE38B; --bad:#FF7A7A;
+  --line:#2A3242; --btnText:#0B0E14;
+}
+html[data-theme="light"]{
+  --bg:#F5F7FA; --card:#FFFFFF; --cardUp:#EDF1F7; --text:#101418; --dim:#4A5561;
+  --activity:#0077A3; --food:#A05A00; --goals:#6A35C9; --good:#0E7A3C; --bad:#B42318;
+  --line:#C7CFDA; --btnText:#FFFFFF;
+}
+html[data-theme="yellow"]{
+  --bg:#000000; --card:#0D0D00; --cardUp:#1A1A00; --text:#FFE600; --dim:#D6C200;
+  --activity:#FFE600; --food:#FFE600; --goals:#FFE600; --good:#FFE600; --bad:#FF5C5C;
+  --line:#665C00; --btnText:#000000;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Atkinson Hyperlegible',Arial,sans-serif;padding-bottom:7rem}
+header{padding:1.25rem 1.25rem .25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem}
+h1{font-size:1.9rem;margin:0}
+h1 span{color:var(--activity)}
+h2{font-size:1.45rem;margin:0 0 .75rem}
+main{padding:.25rem 1.25rem;max-width:40rem;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1.1rem;padding:1.25rem;margin-bottom:1.25rem}
+.card.acA{border-top:6px solid var(--activity)} .card.acF{border-top:6px solid var(--food)}
+.card.acG{border-top:6px solid var(--goals)} .card.acD{border-top:6px solid var(--good)}
+label{display:block;margin-bottom:1rem}
+label span{display:block;font-size:1.05rem;font-weight:700;margin-bottom:.35rem}
+input,select{width:100%;background:var(--cardUp);color:var(--text);border:3px solid var(--line);border-radius:.75rem;padding:.9rem 1rem;font-size:1.25rem;font-weight:700;min-height:3.5rem;font-family:inherit}
+input:focus,select:focus,button:focus{outline:3px solid var(--activity);outline-offset:2px}
+.btn{width:100%;border:none;border-radius:.9rem;padding:1rem 1.4rem;font-size:1.25rem;font-weight:700;min-height:3.5rem;cursor:pointer;font-family:inherit;color:var(--btnText)}
+.btn.a{background:var(--activity)} .btn.f{background:var(--food)} .btn.g{background:var(--goals)} .btn.d{background:var(--good)}
+.btn.plain{background:var(--cardUp);color:var(--text);border:2px solid var(--line)}
+.row{display:flex;gap:.75rem}
+.dim{color:var(--dim)}
+.rings{display:flex;flex-wrap:wrap;gap:1.4rem;justify-content:center}
+.ring{display:flex;flex-direction:column;align-items:center;gap:.35rem;text-align:center}
+.ringWrap{position:relative}
+.ringMid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringPct{font-size:1.55rem;font-weight:700;line-height:1}
+.ringLbl{font-size:1rem;font-weight:700}
+.ringVal{font-size:1rem;color:var(--dim)}
+.listRow{display:flex;justify-content:space-between;align-items:center;gap:.75rem;border-bottom:1px solid var(--line);padding:.75rem 0;font-size:1.12rem}
+.xBtn{min-width:3.2rem;min-height:3.2rem;font-size:1.3rem;background:var(--cardUp);color:var(--text);border:2px solid var(--line);border-radius:.7rem;cursor:pointer}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:.45rem .25rem calc(.45rem + env(safe-area-inset-bottom))}
+nav button{flex:1;min-height:4rem;margin:0 .18rem;background:transparent;border:3px solid transparent;border-radius:.9rem;cursor:pointer;font-family:inherit;color:var(--dim);font-size:1rem;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem}
+nav button.on{background:var(--cardUp)}
+nav button .ic{font-size:1.35rem}
+.toast{min-height:1.8rem;padding:0 1.25rem;color:var(--good);font-weight:700;font-size:1.1rem}
+.szBtn{min-width:3.2rem;min-height:3.2rem;font-weight:700;font-family:inherit;cursor:pointer;border-radius:.7rem;border:3px solid var(--line);background:var(--card);color:var(--text)}
+.szBtn.on{background:var(--activity);color:var(--btnText);border-color:var(--activity)}
+.stat{font-size:1.7rem;font-weight:700}
+.grid3{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;font-size:1.12rem}
+.week{display:flex;gap:.4rem}
+.week>div{flex:1;text-align:center}
+.dayBox{height:3rem;border-radius:.6rem;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;color:var(--btnText)}
+.chip{display:inline-block;background:var(--cardUp);border:2px solid var(--line);border-radius:2rem;padding:.6rem 1rem;margin:0 .5rem .5rem 0;font-size:1.05rem;font-weight:700;cursor:pointer;color:var(--text);font-family:inherit;min-height:3rem}
+.bars{display:flex;align-items:flex-end;gap:.45rem;height:7rem;margin-top:.5rem}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.25rem;height:100%}
+.bar{width:100%;border-radius:.4rem .4rem 0 0;background:var(--goals);min-height:4px}
+.barLbl{font-size:.85rem;color:var(--dim)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fit<span>Link</span></h1>
+  <div role="group" aria-label="Text size">
+    <button class="szBtn" data-sz="1"    onclick="setScale(1)">A</button>
+    <button class="szBtn" data-sz="1.2"  onclick="setScale(1.2)" style="font-size:1.15rem">A+</button>
+    <button class="szBtn" data-sz="1.4"  onclick="setScale(1.4)" style="font-size:1.3rem">A++</button>
+  </div>
+</header>
+<div class="toast" id="toast" aria-live="polite"></div>
+<main id="main"></main>
+<nav aria-label="Main sections" id="nav"></nav>
+
+<script>
+/* ================= FitLink — standalone app =================
+   Saves everything to your phone with localStorage.
+   Add to home screen: browser menu -> Add to Home screen.     */
+
+const TABS=[
+ {id:"today",label:"Today",ic:"◉",cls:"d"},
+ {id:"activity",label:"Activity",ic:"⚡",cls:"a"},
+ {id:"food",label:"Food",ic:"🍽",cls:"f"},
+ {id:"goals",label:"Goals",ic:"🎯",cls:"g"},
+ {id:"settings",label:"Settings",ic:"⚙",cls:"g"},
+];
+const DEFAULTS={
+ settings:{scale:1,theme:"dark"},
+ goals:{steps:8000,activeMins:45,calsIn:2200,protein:120,calsBurn:500},
+ activities:{}, meals:{}, weights:{}, favs:[]
+};
+let D=load(); let tab="today"; let editDate=today(); let editingGoals=false;
+
+function today(){return new Date().toISOString().slice(0,10)}
+function load(){
+  try{const raw=localStorage.getItem("fitlink");if(raw){const d=JSON.parse(raw);
+    return {...DEFAULTS,...d,settings:{...DEFAULTS.settings,...(d.settings||{})},goals:{...DEFAULTS.goals,...(d.goals||{})}};}}
+  catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULTS));
+}
+function save(){try{localStorage.setItem("fitlink",JSON.stringify(D))}catch(e){console.error(e)}}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;setTimeout(()=>{if(t.textContent===m)t.textContent=""},2500)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function setScale(s){D.settings.scale=s;applySettings();save();render()}
+function setTheme(t){D.settings.theme=t;applySettings();save();render();toast("Theme changed ✓")}
+function applySettings(){
+  document.documentElement.style.fontSize=(D.settings.scale*100)+"%";
+  document.documentElement.dataset.theme=D.settings.theme;
+  document.querySelectorAll(".szBtn").forEach(b=>b.classList.toggle("on",Number(b.dataset.sz)===D.settings.scale));
+}
+
+/* ---------- ring (SVG) ---------- */
+function ring(val,target,varName,label,unit){
+  const pct=target>0?Math.min(val/target,1):0, size=150, st=14, r=(size-st)/2, c=2*Math.PI*r;
+  const done=pct>=1, col=done?"var(--good)":`var(--${varName})`;
+  return `<div class="ring" role="img" aria-label="${label}: ${val} of ${target} ${unit}. ${Math.round(pct*100)} percent complete.">
+   <div class="ringWrap" style="width:${size}px;height:${size}px">
+    <svg width="${size}" height="${size}" aria-hidden="true">
+     <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${st}"/>
+     <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${st}" stroke-linecap="round"
+       stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}" transform="rotate(-90 ${size/2} ${size/2})"/>
+    </svg>
+    <div class="ringMid" aria-hidden="true"><span class="ringPct">${Math.round(pct*100)}%</span>${done?'<span style="color:var(--good);font-weight:700;font-size:.9rem">DONE ✓</span>':""}</div>
+   </div>
+   <span class="ringLbl" style="color:var(--${varName})">${label}</span>
+   <span class="ringVal"><strong style="color:var(--text)">${Number(val).toLocaleString()}</strong> / ${Number(target).toLocaleString()} ${unit}</span>
+  </div>`;
+}
+
+/* ---------- derived values ---------- */
+function dayTotals(date){
+  const a=D.activities[date]||{steps:0,activeMins:0,calsBurned:0,workout:""};
+  const ms=D.meals[date]||[];
+  const calsIn=ms.reduce((s,m)=>s+Number(m.cals||0),0);
+  const protein=ms.reduce((s,m)=>s+Number(m.protein||0),0);
+  return {a,ms,calsIn,protein,net:calsIn-Number(a.calsBurned||0)};
+}
+
+/* ================= RENDER ================= */
+function render(){
+  document.getElementById("nav").innerHTML=TABS.map(t=>
+    `<button onclick="go('${t.id}')" ${tab===t.id?'class="on" aria-current="page" style="color:var(--'+({d:"good",a:"activity",f:"food",g:"goals"})[t.cls]+');border-color:var(--'+({d:"good",a:"activity",f:"food",g:"goals"})[t.cls]+')"':""}>
+      <span class="ic" aria-hidden="true">${t.ic}</span>${t.label}</button>`).join("");
+  const m=document.getElementById("main");
+  if(tab==="today")m.innerHTML=viewToday();
+  if(tab==="activity")m.innerHTML=viewActivity();
+  if(tab==="food")m.innerHTML=viewFood();
+  if(tab==="goals")m.innerHTML=viewGoals();
+  if(tab==="settings")m.innerHTML=viewSettings();
+}
+function go(t){tab=t;render();window.scrollTo(0,0)}
+
+/* ---------- TODAY ---------- */
+function viewToday(){
+  const {a,calsIn,protein,net}=dayTotals(today());
+  const g=D.goals;
+  let week="";
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);
+    const act=D.activities[k];const hit=act&&Number(act.steps)>=g.steps;
+    week+=`<div><div class="dayBox" style="${hit?'background:var(--good);border-color:var(--good)':act?'background:var(--line)':''}">${hit?"✓":""}</div>
+      <div class="dim" style="font-size:.95rem;margin-top:.3rem">${d.toLocaleDateString("en-GB",{weekday:"short"})}</div></div>`;}
+  const wk=Object.keys(D.weights).sort(); const lastW=wk.length?D.weights[wk[wk.length-1]]:null;
+  return `
+  <section class="card acD">
+    <h2>Today at a glance</h2>
+    <p class="dim" style="margin:0 0 1rem;font-size:1.05rem">${new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}${a.workout?` · ${esc(a.workout)}`:""}</p>
+    <div class="rings">
+      ${ring(a.steps,g.steps,"activity","Steps","steps")}
+      ${ring(a.activeMins,g.activeMins,"activity","Active mins","mins")}
+      ${ring(calsIn,g.calsIn,"food","Calories in","kcal")}
+      ${ring(protein,g.protein,"food","Protein","g")}
+    </div>
+  </section>
+  <section class="card acG">
+    <h2 style="color:var(--goals)">Energy balance</h2>
+    <div class="grid3">
+      <div><div class="dim">Eaten</div><div class="stat" style="color:var(--food)">${calsIn} kcal</div></div>
+      <div><div class="dim">Burned</div><div class="stat" style="color:var(--activity)">${a.calsBurned} kcal</div></div>
+      <div><div class="dim">Net</div><div class="stat" style="color:${net<=g.calsIn?"var(--good)":"var(--bad)"}">${net} kcal</div></div>
+    </div>
+    ${lastW?`<p class="dim" style="margin-top:.9rem;font-size:1.05rem">Latest weight: <strong style="color:var(--text)">${lastW} kg</strong> (${new Date(wk[wk.length-1]+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})})</p>`:""}
+  </section>
+  <section class="card">
+    <h2>Last 7 days — step goal</h2>
+    <div class="week">${week}</div>
+  </section>
+  ${weightChart()}`;
+}
+
+function weightChart(){
+  const keys=Object.keys(D.weights).sort().slice(-10);
+  if(keys.length<2)return "";
+  const vals=keys.map(k=>Number(D.weights[k]));
+  const min=Math.min(...vals),max=Math.max(...vals),span=(max-min)||1;
+  const bars=keys.map((k,i)=>{const h=20+((vals[i]-min)/span)*80;
+    return `<div><div class="bar" style="height:${h}%" role="img" aria-label="${new Date(k+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}: ${vals[i]} kilograms"></div>
+      <span class="barLbl">${vals[i]}</span></div>`}).join("");
+  return `<section class="card acG"><h2 style="color:var(--goals)">Weight trend (kg)</h2><div class="bars">${bars}</div></section>`;
+}
+
+/* ---------- ACTIVITY ---------- */
+function viewActivity(){
+  const a=D.activities[editDate]||{steps:"",activeMins:"",calsBurned:"",workout:""};
+  const w=D.weights[editDate]||"";
+  const hist=Object.keys(D.activities).sort().reverse().slice(0,7).map(k=>{const x=D.activities[k];
+    return `<div class="listRow"><div><strong>${new Date(k+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</strong>
+     <div class="dim">${Number(x.steps).toLocaleString()} steps · ${x.activeMins} mins · ${x.calsBurned} kcal${x.workout?" · "+esc(x.workout):""}</div></div>
+     <button class="xBtn" aria-label="Edit ${k}" onclick="editDay('${k}')">✎</button></div>`}).join("");
+  return `
+  <section class="card acA">
+    <h2 style="color:var(--activity)">Sync from Samsung Health</h2>
+    <p class="dim" style="margin-top:0;font-size:1.05rem">Open Samsung Health and copy the numbers in. Pick a date to edit past days too.</p>
+    <label><span>Date</span><input type="date" id="aDate" value="${editDate}" max="${today()}" onchange="editDay(this.value)"></label>
+    <label><span>Steps</span><input type="number" inputmode="numeric" id="aSteps" value="${a.steps}" placeholder="e.g. 7500"></label>
+    <label><span>Active minutes</span><input type="number" inputmode="numeric" id="aMins" value="${a.activeMins}" placeholder="e.g. 45"></label>
+    <label><span>Calories burned (workout)</span><input type="number" inputmode="numeric" id="aBurn" value="${a.calsBurned}" placeholder="e.g. 320"></label>
+    <label><span>Workout done (optional)</span><input type="text" id="aType" value="${esc(a.workout||"")}" placeholder="e.g. Full-body strength"></label>
+    <label><span>Body weight (kg, optional)</span><input type="number" inputmode="decimal" step="0.1" id="aWeight" value="${w}" placeholder="e.g. 72.5"></label>
+    <button class="btn a" onclick="saveActivity()">Save this day</button>
+  </section>
+  <section class="card"><h2>Recent days</h2>${hist||'<p class="dim" style="font-size:1.1rem">Nothing logged yet. Save numbers above to start your history.</p>'}</section>`;
+}
+function editDay(k){editDate=k;render()}
+function saveActivity(){
+  const v=id=>document.getElementById(id).value;
+  D.activities[editDate]={steps:Number(v("aSteps")||0),activeMins:Number(v("aMins")||0),calsBurned:Number(v("aBurn")||0),workout:v("aType")};
+  const wt=v("aWeight"); if(wt)D.weights[editDate]=Number(wt);
+  save();toast("Activity saved ✓");render();
+}
+
+/* ---------- FOOD ---------- */
+function viewFood(){
+  const {ms,calsIn,protein}=dayTotals(today());
+  const favs=D.favs.map((f,i)=>`<button class="chip" onclick="addFav(${i})" aria-label="Quick add ${esc(f.name)}, ${f.cals} calories">＋ ${esc(f.name)}</button>`).join("");
+  const list=ms.map(m=>`<div class="listRow"><div><strong>${esc(m.name)}</strong><div class="dim">${m.cals} kcal · ${m.protein}g protein</div></div>
+    <button class="xBtn" aria-label="Remove ${esc(m.name)}" onclick="rmMeal(${m.id})">✕</button></div>`).join("");
+  return `
+  <section class="card acF">
+    <h2 style="color:var(--food)">Log food</h2>
+    ${favs?`<p class="dim" style="margin-top:0;font-size:1.05rem">Quick add favourites:</p><div>${favs}</div>`:""}
+    <label><span>What did you eat?</span><input type="text" id="fName" placeholder="e.g. Chicken wrap"></label>
+    <label><span>Calories (kcal)</span><input type="number" inputmode="numeric" id="fCals" placeholder="e.g. 450"></label>
+    <label><span>Protein (g)</span><input type="number" inputmode="numeric" id="fProt" placeholder="e.g. 32"></label>
+    <div class="row">
+      <button class="btn f" onclick="addMeal(false)">Add food</button>
+      <button class="btn plain" onclick="addMeal(true)" aria-label="Add food and save as favourite">Add + ⭐</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Today's food — ${calsIn} kcal · ${protein}g protein</h2>
+    ${list||'<p class="dim" style="font-size:1.1rem">Nothing logged yet today. Add your first meal above.</p>'}
+  </section>
+  ${D.favs.length?`<section class="card"><h2>Favourites</h2>${D.favs.map((f,i)=>`<div class="listRow"><div><strong>${esc(f.name)}</strong><div class="dim">${f.cals} kcal · ${f.protein}g</div></div><button class="xBtn" aria-label="Delete favourite ${esc(f.name)}" onclick="rmFav(${i})">✕</button></div>`).join("")}</section>`:""}`;
+}
+function addMeal(fav){
+  const n=document.getElementById("fName").value.trim();
+  const c=Number(document.getElementById("fCals").value||0), p=Number(document.getElementById("fProt").value||0);
+  if(!n){toast("Add a food name first");return}
+  (D.meals[today()]=D.meals[today()]||[]).push({id:Date.now(),name:n,cals:c,protein:p});
+  if(fav&&!D.favs.some(f=>f.name.toLowerCase()===n.toLowerCase()))D.favs.push({name:n,cals:c,protein:p});
+  save();toast(fav?"Logged + saved to favourites ✓":"Food logged ✓");render();
+}
+function addFav(i){const f=D.favs[i];(D.meals[today()]=D.meals[today()]||[]).push({id:Date.now(),...f});save();toast(f.name+" added ✓");render()}
+function rmFav(i){D.favs.splice(i,1);save();render()}
+function rmMeal(id){D.meals[today()]=(D.meals[today()]||[]).filter(m=>m.id!==id);save();render()}
+
+/* ---------- GOALS ---------- */
+function viewGoals(){
+  const g=D.goals;
+  if(!editingGoals){
+    const rows=[["Daily steps",g.steps.toLocaleString()],["Active minutes / day",g.activeMins],["Calories in / day",g.calsIn+" kcal"],["Protein / day",g.protein+" g"],["Workout burn / day",g.calsBurn+" kcal"]]
+      .map(r=>`<div class="listRow"><span class="dim">${r[0]}</span><strong>${r[1]}</strong></div>`).join("");
+    return `<section class="card acG"><h2 style="color:var(--goals)">Your goals</h2>${rows}
+      <div style="margin-top:1rem"><button class="btn g" onclick="editingGoals=true;render()">Edit goals</button></div></section>
+      <section class="card"><h2>How it links up</h2>
+      <p class="dim" style="font-size:1.1rem;line-height:1.6">Your <strong style="color:var(--activity)">Activity</strong> numbers from Samsung Health and your <strong style="color:var(--food)">Food</strong> log both feed the rings on the <strong style="color:var(--good)">Today</strong> screen, measured against these goals. Change a goal and every ring updates instantly.</p></section>`;
+  }
+  return `<section class="card acG"><h2 style="color:var(--goals)">Edit goals</h2>
+   <label><span>Daily steps</span><input type="number" inputmode="numeric" id="gSteps" value="${g.steps}"></label>
+   <label><span>Active minutes / day</span><input type="number" inputmode="numeric" id="gMins" value="${g.activeMins}"></label>
+   <label><span>Calories in / day (kcal)</span><input type="number" inputmode="numeric" id="gCals" value="${g.calsIn}"></label>
+   <label><span>Protein / day (g)</span><input type="number" inputmode="numeric" id="gProt" value="${g.protein}"></label>
+   <label><span>Workout burn / day (kcal)</span><input type="number" inputmode="numeric" id="gBurn" value="${g.calsBurn}"></label>
+   <div class="row"><button class="btn g" onclick="saveGoals()">Save goals</button>
+   <button class="btn plain" onclick="editingGoals=false;render()">Cancel</button></div></section>`;
+}
+function saveGoals(){
+  const v=id=>Number(document.getElementById(id).value||0);
+  D.goals={steps:v("gSteps"),activeMins:v("gMins"),calsIn:v("gCals"),protein:v("gProt"),calsBurn:v("gBurn")};
+  editingGoals=false;save();toast("Goals updated ✓");render();
+}
+
+/* ---------- SETTINGS ---------- */
+function viewSettings(){
+  const t=D.settings.theme;
+  const themeBtn=(id,name,desc)=>`<button class="btn ${t===id?"g":"plain"}" style="margin-bottom:.75rem;text-align:left" onclick="setTheme('${id}')" aria-pressed="${t===id}">
+    ${t===id?"● ":"○ "}${name}<span style="display:block;font-size:1rem;font-weight:400;${t===id?"":"color:var(--dim)"}">${desc}</span></button>`;
+  return `
+  <section class="card acG">
+    <h2 style="color:var(--goals)">Appearance</h2>
+    <p class="dim" style="margin-top:0;font-size:1.05rem">Pick what's easiest on your eyes. Text size buttons are at the top of every screen.</p>
+    ${themeBtn("dark","Dark high contrast","Light text on a dark background (default)")}
+    ${themeBtn("light","Light high contrast","Dark text on a light background")}
+    ${themeBtn("yellow","Yellow on black","Maximum contrast for low vision")}
+  </section>
+  <section class="card">
+    <h2>Add to your home screen</h2>
+    <p class="dim" style="font-size:1.1rem;line-height:1.6">To open FitLink like a normal app: open this page in <strong style="color:var(--text)">Chrome</strong> or <strong style="color:var(--text)">Samsung Internet</strong>, tap the <strong style="color:var(--text)">menu (⋮)</strong>, then tap <strong style="color:var(--text)">"Add to Home screen"</strong>. An icon appears on your home screen and opens straight into the app.</p>
+  </section>
+  <section class="card">
+    <h2>Your data</h2>
+    <p class="dim" style="font-size:1.05rem">Everything is saved on this device only. Nothing is sent anywhere.</p>
+    <button class="btn plain" style="color:var(--bad);border-color:var(--bad)" onclick="resetAll()">Delete all my data</button>
+  </section>
+</section>`;
+}
+function resetAll(){
+  if(confirm("Delete ALL FitLink data? This cannot be undone.")){
+    localStorage.removeItem("fitlink");D=load();applySettings();render();toast("All data deleted");
+  }
+}
+
+/* ---------- boot ---------- */
+applySettings();render();
+</script>
+</body>
+</html>
